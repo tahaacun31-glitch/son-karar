@@ -1,0 +1,1393 @@
+```html
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#020617" />
+  <link rel="manifest" href="manifest.json" />
+  <title>SON KARAR: DEVLETİN KADERİ | ACUN YAPIM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { background: #020617; color: #e2e8f0; margin: 0; overflow-x: hidden; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.45s ease forwards; }
+    @keyframes ticker { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+    .ticker-move { display: inline-block; white-space: nowrap; animation: ticker 28s linear infinite; }
+    @keyframes radar { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .radar-spin { animation: radar 8s linear infinite; transform-origin: center; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100">
+
+  <!-- TOAST BİLDİRİM ALANI -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm w-full pointer-events-none px-2"></div>
+
+  <!-- AÇILIŞ SAHNESİ: ACUN YAPIM SUNAR -->
+  <div id="splash-screen" class="fixed inset-0 z-50 bg-black flex flex-col items-center justify-center p-6 text-center transition-opacity duration-700">
+    <div id="splash-acun" class="space-y-2 fade-in">
+      <h1 class="text-4xl sm:text-6xl md:text-7xl font-black tracking-[0.22em] text-white">ACUN YAPIM</h1>
+      <p class="text-sm sm:text-lg tracking-[0.45em] text-amber-400 font-semibold">SUNAR</p>
+    </div>
+    <button onclick="skipSplash()" class="mt-10 text-xs text-slate-400 hover:text-white border border-slate-700 rounded-full px-4 py-1.5 transition">Geç ▸</button>
+  </div>
+
+  <!-- SİNEMATİK ANA MENÜ -->
+  <div id="main-menu" class="hidden fixed inset-0 z-40 bg-slate-950 flex flex-col justify-between overflow-hidden">
+    <div class="absolute inset-0 opacity-25 pointer-events-none flex items-center justify-center">
+      <svg viewBox="0 0 1000 500" class="w-full h-full object-cover">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="1000" height="500" fill="url(#glow)" />
+        <g stroke="#334155" stroke-width="0.6" opacity="0.6">
+          <line x1="0" y1="100" x2="1000" y2="100"/><line x1="0" y1="200" x2="1000" y2="200"/>
+          <line x1="0" y1="300" x2="1000" y2="300"/><line x1="0" y1="400" x2="1000" y2="400"/>
+          <line x1="200" y1="0" x2="200" y2="500"/><line x1="400" y1="0" x2="400" y2="500"/>
+          <line x1="600" y1="0" x2="600" y2="500"/><line x1="800" y1="0" x2="800" y2="500"/>
+        </g>
+        <path d="M120,140 L260,110 L300,210 L210,270 L130,220 Z" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+        <path d="M220,280 L300,300 L270,430 L210,410 Z" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+        <path d="M430,110 L580,95 L610,190 L520,220 L440,180 Z" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+        <path d="M450,210 L560,210 L590,360 L480,390 L430,290 Z" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+        <path d="M590,100 L860,115 L890,260 L740,290 L610,210 Z" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+        <path d="M770,330 L880,335 L870,420 L760,410 Z" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+        <circle cx="565" cy="188" r="7" fill="#f59e0b" />
+        <circle cx="565" cy="188" r="24" fill="none" stroke="#f59e0b" stroke-width="1" opacity="0.6" />
+        <circle cx="565" cy="188" r="55" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-dasharray="4 4" opacity="0.5" class="radar-spin" />
+      </svg>
+    </div>
+
+    <div class="relative z-10 flex items-center justify-between px-4 sm:px-8 py-4">
+      <div class="text-xs font-bold tracking-[0.2em] text-amber-400">ACUN YAPIM</div>
+      <div class="flex items-center gap-2">
+        <button id="music-toggle-btn" onclick="toggleMusic()" class="text-xs rounded-full border border-slate-700 bg-slate-900/80 hover:bg-slate-800 px-3 py-1.5 text-slate-300 transition">
+          🔇 Müzik: Kapalı
+        </button>
+      </div>
+    </div>
+
+    <div class="relative z-10 flex flex-col items-center justify-center text-center px-4">
+      <span class="text-xs uppercase tracking-[0.35em] text-sky-400 font-semibold mb-2">Jeopolitik & Devlet Yönetimi Simülasyonu</span>
+      <h1 class="text-3xl sm:text-5xl md:text-6xl font-black text-white tracking-tight leading-tight">
+        SON KARAR:<br /><span class="text-amber-400">DEVLETİN KADERİ</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-300 max-w-xl mt-3">
+        Ekonomiyi yönet, savunma sanayisini kur, ordunu modernize et, diplomasi yürüt ve ülkenin geleceğini belirle.
+      </p>
+
+      <div class="mt-8 flex flex-col sm:flex-row gap-3 w-full max-w-md justify-center">
+        <button onclick="startGame(false)" class="rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-6 py-3 text-sm transition shadow-lg shadow-amber-500/20">
+          Yeni Oyun (Türkiye)
+        </button>
+        <button onclick="startGame(true)" class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold px-6 py-3 text-sm transition">
+          Kayıtlı Oyuna Devam Et
+        </button>
+        <button onclick="openSettingsModal()" class="rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold px-5 py-3 text-sm transition">
+          Ayarlar
+        </button>
+      </div>
+    </div>
+
+    <div class="relative z-10 bg-slate-900/90 border-t border-slate-800 py-2 overflow-hidden">
+      <div class="ticker-move text-xs text-amber-300 font-medium">
+        • ANKARA: KAAN millî savaş uçağı projesinde kritik aşama geçildi • NATO: Doğu Akdeniz ve Karadeniz'de ortak tatbikat gündemde • DÜNYA: Merkez bankaları faiz kararları küresel piyasaları etkiliyor • SAVUNMA: MİLGEM ve İSTİF sınıfı fırkateyn projeleri hız kazanıyor • ENERJİ: Yerli üretim ve yenilenebilir kaynak yatırımları artıyor •
+      </div>
+    </div>
+  </div>
+
+  <!-- AYARLAR PENCERESİ -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-white">Ayarlar</h2>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="flex items-center justify-between rounded-xl bg-slate-950/60 border border-slate-800 p-3">
+          <span>Açılış / Arka Plan Müziği</span>
+          <button id="settings-music-btn" onclick="toggleMusic()" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 font-semibold text-amber-300">Kapalı (Aç)</button>
+        </div>
+        <div class="flex items-center justify-between rounded-xl bg-slate-950/60 border border-slate-800 p-3">
+          <span>Otomatik Kaydı Sıfırla</span>
+          <button onclick="resetAutosave()" class="rounded-lg bg-rose-600 hover:bg-rose-500 px-3 py-1.5 font-semibold text-white">Sıfırla</button>
+        </div>
+      </div>
+      <button onclick="closeSettingsModal()" class="w-full rounded-xl bg-slate-800 hover:bg-slate-700 py-2 text-xs font-bold">Kapat</button>
+    </div>
+  </div>
+
+  <!-- ANA OYUN ARAYÜZÜ -->
+  <div id="game-app" class="hidden min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button onclick="toggleMobileNav()" class="lg:hidden rounded-lg border border-slate-700 bg-slate-800 p-2 text-xs font-bold">☰</button>
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-extrabold text-amber-400 truncate">SON KARAR <span class="text-slate-400 font-semibold hidden sm:inline">| ACUN YAPIM</span></div>
+          <div id="topbar-country" class="text-[11px] text-slate-300 truncate">Türkiye Cumhuriyeti • 1 Ocak 2026</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-3 text-[11px] sm:text-xs">
+        <div class="hidden sm:flex items-center gap-3 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-1.5">
+          <span>Hazine: <strong id="top-treasury" class="text-emerald-400">95.0 Mr $</strong></span>
+          <span>İstikrar: <strong id="top-stability" class="text-sky-400">%72</strong></span>
+          <span>Memnuniyet: <strong id="top-approval" class="text-amber-400">%54</strong></span>
+        </div>
+        <button onclick="toggleMusic()" id="topbar-music-btn" class="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2 py-1.5 font-semibold" title="Müzik Aç/Kapat">🔇</button>
+        <button onclick="quickSave()" class="rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 font-bold whitespace-nowrap" title="Hızlı Kaydet">💾 Kaydet</button>
+        <button onclick="advanceDays(7)" class="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 font-semibold whitespace-nowrap">+1 Hafta</button>
+        <button onclick="advanceMonth()" class="rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-1.5 font-extrabold whitespace-nowrap">+1 Ay İlerle</button>
+      </div>
+    </header>
+
+    <div class="bg-slate-950 border-b border-slate-800 px-3 sm:px-5 py-2 flex flex-col sm:flex-row gap-2">
+      <input id="command-input" type="text" placeholder="Emir verin: Örn. 'Savunma sanayisine 10 milyar dolar yatırım yap', 'KAAN hızlandır', 'Enerji yatırımı yap'" class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+      <button onclick="executeCommand()" class="rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2 whitespace-nowrap">Emri Uygula</button>
+    </div>
+
+    <div class="flex-1 flex relative">
+      <aside id="sidebar" class="hidden lg:block fixed lg:static inset-y-0 left-0 z-40 w-60 bg-slate-900 border-r border-slate-800 overflow-y-auto p-3 shrink-0">
+        <div class="flex items-center justify-between lg:hidden mb-3">
+          <span class="text-xs font-bold text-amber-400">MENÜ</span>
+          <button onclick="toggleMobileNav()" class="text-slate-400 hover:text-white">✕</button>
+        </div>
+        <nav id="nav-list" class="space-y-1"></nav>
+      </aside>
+
+      <div id="mobile-backdrop" onclick="toggleMobileNav()" class="hidden fixed inset-0 z-30 bg-black/60 lg:hidden"></div>
+
+      <main id="content-area" class="flex-1 p-3 sm:p-5 overflow-x-hidden max-w-full"></main>
+    </div>
+  </div>
+
+  <script>
+    const AUTOSAVE_KEY = 'son_karar_autosave_v1';
+    const SLOT_PREFIX = 'son_karar_slot_v1_';
+
+    const TABS = [
+      { id: 'overview', label: 'Genel Bakış', icon: '🏛️' },
+      { id: 'economy', label: 'Ekonomi', icon: '📊' },
+      { id: 'government', label: 'Devlet Yönetimi', icon: '⚖️' },
+      { id: 'elections', label: 'Seçim & Parlamento', icon: '🗳️' },
+      { id: 'ministries', label: 'Eğitim / Sağlık / Enerji', icon: '⚡' },
+      { id: 'defenseIndustry', label: 'Savunma Sanayisi', icon: '🏭' },
+      { id: 'bases', label: 'Askerî Üsler & Tesisler', icon: '🏗️' },
+      { id: 'scenarios', label: 'Ülke Senaryoları', icon: '🌍' },
+      { id: 'land', label: 'Kara Kuvvetleri', icon: '🛡️' },
+      { id: 'air', label: 'Hava Kuvvetleri', icon: '✈️' },
+      { id: 'navy', label: 'Deniz Kuvvetleri', icon: '⚓' },
+      { id: 'market', label: 'Yabancı Silah Pazarı', icon: '🛒' },
+      { id: 'crises', label: 'Kriz & Tatbikatlar', icon: '🚨' },
+      { id: 'diplomacy', label: 'Diplomasi', icon: '🤝' },
+      { id: 'intelligence', label: 'İstihbarat', icon: '🕵️' },
+      { id: 'news', label: 'Haberler', icon: '📰' },
+      { id: 'reports', label: 'Aylık Raporlar', icon: '📑' },
+      { id: 'saves', label: 'Kayıt Sistemi', icon: '💾' }
+    ];
+
+    let activeTab = 'overview';
+    let state = null;
+    let audioCtx = null;
+    let musicNodes = [];
+    let masterGain = null;
+    let musicPlaying = false;
+
+    function createInitialState() {
+      return {
+        meta: { country: 'Türkiye', day: 1, month: 1, year: 2026 },
+        overview: {
+          population: 85.8,
+          stability: 72,
+          approval: 54,
+          readiness: 78,
+          activeCrises: [
+            { id: 'c1', title: 'Doğu Akdeniz Deniz Yetki Alanı Gerilimi', level: 'Orta', status: 'Aktif' },
+            { id: 'c2', title: 'Ege Hava Sahası İhlal Bildirimleri', level: 'Düşük', status: 'Aktif' },
+            { id: 'c3', title: 'Sınır Hattı Güvenlik Hareketliliği', level: 'Orta', status: 'Aktif' }
+          ]
+        },
+        economy: {
+          treasury: 95.0,
+          gdp: 1350,
+          inflation: 28.0,
+          unemployment: 8.8,
+          growth: 3.6,
+          interestRate: 35.0,
+          taxRate: 22.0,
+          reserves: 145.0,
+          defenseBudget: 28.0,
+          monthlyIncome: 22.5,
+          monthlyExpense: 20.8
+        },
+        government: {
+          ministers: [
+            { role: 'Millî Savunma Bakanı', name: 'M. Yılmaz', performance: 82, loyalty: 88, expertise: 85, reputation: 79 },
+            { role: 'Dışişleri Bakanı', name: 'H. Demir', performance: 86, loyalty: 84, expertise: 90, reputation: 83 },
+            { role: 'Ekonomi ve Maliye Bakanı', name: 'A. Kaya', performance: 74, loyalty: 80, expertise: 82, reputation: 68 },
+            { role: 'İçişleri Bakanı', name: 'S. Aydın', performance: 79, loyalty: 86, expertise: 78, reputation: 74 },
+            { role: 'Sanayi ve Teknoloji Bakanı', name: 'E. Çelik', performance: 84, loyalty: 82, expertise: 87, reputation: 80 },
+            { role: 'Enerji ve Tabii Kaynaklar Bakanı', name: 'K. Şahin', performance: 77, loyalty: 81, expertise: 80, reputation: 72 }
+          ]
+        },
+        parliament: { totalSeats: 600, governmentSeats: 318, oppositionSeats: 282, lastElectionYear: 2026, passedBills: 0 },
+        ministriesInvest: { education: 1, health: 1, energy: 1 },
+        bases: [
+          { id: 'air_incirlik', name: '10. Tanker / Ana Jet Üssü', type: 'Hava Üssü', level: 2, upkeep: 0.4, cost: 4 },
+          { id: 'naval_golcuk', name: 'Gölcük & Aksaz Deniz Üssü', type: 'Deniz Üssü', level: 3, upkeep: 0.6, cost: 6 },
+          { id: 'radar_kurecik', name: 'Erken Uyarı Radar Ağı', type: 'Radar Tesisi', level: 2, upkeep: 0.25, cost: 3 },
+          { id: 'factory_tai', name: 'Millî Havacılık Fabrikası', type: 'Savunma Fabrikası', level: 2, upkeep: 0.5, cost: 7 },
+          { id: 'rnd_tubitak', name: 'Stratejik Ar-Ge Merkezi', type: 'Araştırma Merkezi', level: 2, upkeep: 0.35, cost: 5 }
+        ],
+        projects: [
+          { id: 'kaan', name: 'KAAN Millî Muharip Uçak', branch: 'air', invName: 'KAAN', progress: 42, remainingMonths: 28, costPerStep: 6.0, status: 'Geliştirme Aşamasında', techLevel: 9 },
+          { id: 'kizilelma', name: 'KIZILELMA İnsansız Savaş Uçağı', branch: 'air', invName: 'KIZILELMA SİHA', progress: 68, remainingMonths: 10, costPerStep: 3.0, status: 'Test Aşamasında', techLevel: 9 },
+          { id: 'hurjet', name: 'HÜRJET Jet Eğitim / Taarruz', branch: 'air', invName: 'HÜRJET', progress: 76, remainingMonths: 7, costPerStep: 2.5, status: 'Prototip Testleri', techLevel: 8 },
+          { id: 'altay', name: 'ALTAY Ana Muharebe Tankı', branch: 'land', invName: 'ALTAY', progress: 64, remainingMonths: 12, costPerStep: 3.5, status: 'Seri Üretim Hazırlığı', techLevel: 8 },
+          { id: 'milgem', name: 'MİLGEM / İSTİF Sınıfı Fırkateyn', branch: 'navy', invName: 'İSTİF Sınıfı Fırkateyn', progress: 70, remainingMonths: 9, costPerStep: 4.0, status: 'İnşa Aşamasında', techLevel: 8 },
+          { id: 'tf2000', name: 'TF-2000 Hava Savunma Muhribi', branch: 'navy', invName: 'TF-2000 Muhrip', progress: 35, remainingMonths: 32, costPerStep: 5.5, status: 'Tasarım & İlk İnşa', techLevel: 9 },
+          { id: 'milden', name: 'MİLDEN Millî Denizaltı', branch: 'navy', invName: 'MİLDEN Denizaltı', progress: 28, remainingMonths: 38, costPerStep: 5.0, status: 'Ar-Ge Aşamasında', techLevel: 9 },
+          { id: 'siper', name: 'SİPER Uzun Menzilli Hava Savunma', branch: 'air', invName: 'SİPER Batarya', progress: 72, remainingMonths: 8, costPerStep: 3.0, status: 'Entegrasyon', techLevel: 9 },
+          { id: 'hisar', name: 'HİSAR-A / HİSAR-O+ Hava Savunma', branch: 'air', invName: 'HİSAR Sistemi', progress: 84, remainingMonths: 4, costPerStep: 2.0, status: 'Seri Üretimde', techLevel: 8 },
+          { id: 'gokdogan', name: 'GÖKDOĞAN Görüş Ötesi Füze', branch: 'air', invName: 'GÖKDOĞAN Füze', progress: 80, remainingMonths: 5, costPerStep: 1.5, status: 'Test Atışları', techLevel: 8 },
+          { id: 'bozdogan', name: 'BOZDOĞAN Görüş İçi Füze', branch: 'air', invName: 'BOZDOĞAN Füze', progress: 86, remainingMonths: 4, costPerStep: 1.2, status: 'Kabul Aşamasında', techLevel: 8 },
+          { id: 'tayfun', name: 'TAYFUN Balistik Füze Sistemi', branch: 'land', invName: 'TAYFUN Füze', progress: 65, remainingMonths: 11, costPerStep: 2.8, status: 'Geliştirme', techLevel: 9 }
+        ],
+        inventory: {
+          land: [
+            { name: 'Leopard 2A4 / NG', count: 316, readiness: 82, unitCost: 0.08, seller: 'Almanya' },
+            { name: 'ALTAY', count: 4, readiness: 92, unitCost: 0.12, seller: 'Türkiye' },
+            { name: 'T-155 Fırtına Obüs', count: 280, readiness: 86, unitCost: 0.04, seller: 'Türkiye' },
+            { name: 'KİRPİ / Ejder Yalçın MRAP', count: 1450, readiness: 90, unitCost: 0.01, seller: 'Türkiye' },
+            { name: 'M1 Abrams', count: 0, readiness: 0, unitCost: 0.15, seller: 'ABD' }
+          ],
+          air: [
+            { name: 'F-16 Fighting Falcon', count: 238, readiness: 81, unitCost: 0.25, seller: 'ABD' },
+            { name: 'KAAN', count: 0, readiness: 0, unitCost: 0.55, seller: 'Türkiye' },
+            { name: 'AKINCI / ANKA / TB2 SİHA', count: 185, readiness: 94, unitCost: 0.03, seller: 'Türkiye' },
+            { name: 'T129 ATAK Helikopter', count: 84, readiness: 87, unitCost: 0.06, seller: 'Türkiye' },
+            { name: 'A400M Nakliye Uçağı', count: 10, readiness: 88, unitCost: 0.2, seller: 'Almanya' },
+            { name: 'S-400 / Hava Savunma', count: 2, readiness: 90, unitCost: 1.5, seller: 'Rusya' }
+          ],
+          navy: [
+            { name: 'TCG Anadolu LHD', count: 1, readiness: 95, unitCost: 1.8, seller: 'Türkiye' },
+            { name: 'İSTİF Sınıfı Fırkateyn', count: 2, readiness: 92, unitCost: 0.7, seller: 'Türkiye' },
+            { name: 'MİLGEM Ada Sınıfı Korvet', count: 4, readiness: 89, unitCost: 0.4, seller: 'Türkiye' },
+            { name: 'Reis Sınıfı Denizaltı', count: 3, readiness: 90, unitCost: 0.9, seller: 'Almanya' },
+            { name: 'TF-2000 Muhrip', count: 0, readiness: 0, unitCost: 1.4, seller: 'Türkiye' }
+          ]
+        },
+        diplomacy: [
+          { country: 'Azerbaycan', relation: 96, trade: 'Stratejik Ortak' },
+          { country: 'ABD', relation: 58, trade: 'NATO Müttefiki' },
+          { country: 'Almanya', relation: 64, trade: 'Yüksek Ticaret' },
+          { country: 'İngiltere', relation: 72, trade: 'Savunma İş Birliği' },
+          { country: 'Fransa', relation: 48, trade: 'Dengeli' },
+          { country: 'Rusya', relation: 55, trade: 'Enerji / Turizm' },
+          { country: 'Çin', relation: 52, trade: 'Teknoloji / Altyapı' },
+          { country: 'Yunanistan', relation: 41, trade: 'Gerilimli' },
+          { country: 'Suudi Arabistan', relation: 69, trade: 'Yatırım / Savunma' }
+        ],
+        intelligence: {
+          budget: 4.5,
+          cyberLevel: 76,
+          counterIntel: 74,
+          reports: [
+            { date: '1 Oca 2026', accuracy: 'Kesin', text: 'Doğu Akdeniz enerji sahalarında yeni araştırma gemisi hareketliliği tespit edildi.' },
+            { date: '1 Oca 2026', accuracy: 'Doğrulanmamış', text: 'Komşu ülke hava savunma birliklerinde modernizasyon ihalesi hazırlığı bildirildi.' }
+          ]
+        },
+        news: [
+          { date: '1 Oca 2026', cat: 'Savunma', text: 'Türkiye, yerli savunma sanayisi projeleri için yeni Ar-Ge bütçesi açıkladı.' },
+          { date: '1 Oca 2026', cat: 'Ekonomi', text: 'Merkez Bankası enflasyonla mücadele kapsamında sıkı para politikasını sürdürüyor.' },
+          { date: '1 Oca 2026', cat: 'Diplomasi', text: 'NATO zirvesinde savunma harcamaları ve ortak tatbikatlar ele alındı.' }
+        ],
+        reports: []
+      };
+    }
+
+    function fmtDate() {
+      const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+      return `${state.meta.day} ${months[state.meta.month - 1]} ${state.meta.year}`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      const colors = type === 'success' ? 'bg-emerald-600/95 border-emerald-400' : type === 'error' ? 'bg-rose-600/95 border-rose-400' : 'bg-slate-800/95 border-amber-400';
+      div.className = `pointer-events-auto rounded-xl border ${colors} px-3.5 py-2.5 text-xs font-semibold text-white shadow-lg fade-in`;
+      div.textContent = msg;
+      c.appendChild(div);
+      setTimeout(() => div.remove(), 3500);
+    }
+
+    function autoSave() {
+      try {
+        localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Otomatik kayıt başarısız:', e);
+      }
+    }
+
+    function isValidState(obj) {
+      return obj && typeof obj === 'object' && obj.meta && obj.economy && obj.overview && obj.inventory && Array.isArray(obj.projects);
+    }
+
+    function skipSplash() {
+      const s = document.getElementById('splash-screen');
+      s.style.opacity = '0';
+      setTimeout(() => {
+        s.classList.add('hidden');
+        document.getElementById('main-menu').classList.remove('hidden');
+      }, 450);
+    }
+
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const s = document.getElementById('splash-screen');
+        if (s && !s.classList.contains('hidden')) skipSplash();
+      }, 2400);
+    });
+
+    function updateMusicButtons() {
+      const mainBtn = document.getElementById('music-toggle-btn');
+      const setBtn = document.getElementById('settings-music-btn');
+      const topBtn = document.getElementById('topbar-music-btn');
+      if (mainBtn) mainBtn.textContent = musicPlaying ? '🔊 Müzik: Açık' : '🔇 Müzik: Kapalı';
+      if (setBtn) setBtn.textContent = musicPlaying ? 'Açık (Kapat)' : 'Kapalı (Aç)';
+      if (topBtn) topBtn.textContent = musicPlaying ? '🔊' : '🔇';
+    }
+
+    function stopMusicNodes() {
+      musicNodes.forEach(n => {
+        try { if (typeof n.stop === 'function') n.stop(); } catch (e) {}
+        try { n.disconnect(); } catch (e) {}
+      });
+      musicNodes = [];
+    }
+
+    function toggleMusic() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) {
+          showToast('Bu tarayıcı ses motorunu desteklemiyor.', 'error');
+          return;
+        }
+        if (!musicPlaying) {
+          if (!audioCtx) audioCtx = new AudioCtx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          stopMusicNodes();
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 180;
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+          masterGain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.8);
+
+          const osc1 = audioCtx.createOscillator();
+          osc1.type = 'sine';
+          osc1.frequency.value = 65.41;
+
+          const osc2 = audioCtx.createOscillator();
+          osc2.type = 'triangle';
+          osc2.frequency.value = 98.0;
+
+          osc1.connect(filter);
+          osc2.connect(filter);
+          filter.connect(masterGain);
+          masterGain.connect(audioCtx.destination);
+
+          osc1.start();
+          osc2.start();
+          musicNodes = [osc1, osc2, filter, masterGain];
+          musicPlaying = true;
+          updateMusicButtons();
+          showToast('Gerilimli ambiyans müziği açıldı.', 'info');
+        } else {
+          if (masterGain && audioCtx) {
+            masterGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.25);
+            setTimeout(() => stopMusicNodes(), 280);
+          } else {
+            stopMusicNodes();
+          }
+          musicPlaying = false;
+          updateMusicButtons();
+        }
+      } catch (e) {
+        musicPlaying = false;
+        updateMusicButtons();
+        showToast('Ses sistemi başlatılamadı.', 'error');
+      }
+    }
+
+    function openSettingsModal() { document.getElementById('settings-modal').classList.remove('hidden'); }
+    function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
+
+    function resetAutosave() {
+      localStorage.removeItem(AUTOSAVE_KEY);
+      showToast('Otomatik kayıt sıfırlandı.', 'info');
+      closeSettingsModal();
+    }
+
+    function startGame(loadExisting) {
+      if (loadExisting) {
+        try {
+          const raw = localStorage.getItem(AUTOSAVE_KEY);
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (isValidState(parsed)) {
+            state = parsed;
+            showToast('Kayıtlı oyun yüklendi.', 'success');
+          } else {
+            state = createInitialState();
+            showToast('Geçerli kayıt bulunamadı, yeni oyun başlatıldı.', 'info');
+          }
+        } catch (e) {
+          state = createInitialState();
+          showToast('Kayıt verisi bozuk, yeni oyun başlatıldı.', 'error');
+        }
+      } else {
+        state = createInitialState();
+        autoSave();
+        showToast('Türkiye (2026) senaryosu başlatıldı.', 'success');
+      }
+      document.getElementById('main-menu').classList.add('hidden');
+      document.getElementById('game-app').classList.remove('hidden');
+      activeTab = 'overview';
+      updateTopBar();
+      renderNav();
+      renderContent();
+    }
+
+    function toggleMobileNav() {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('mobile-backdrop');
+      sb.classList.toggle('hidden');
+      bd.classList.toggle('hidden');
+    }
+
+    function updateTopBar() {
+      document.getElementById('topbar-country').textContent = `${state.meta.country} • ${fmtDate()}`;
+      document.getElementById('top-treasury').textContent = `${state.economy.treasury.toFixed(1)} Mr $`;
+      document.getElementById('top-stability').textContent = `%${state.overview.stability}`;
+      document.getElementById('top-approval').textContent = `%${state.overview.approval}`;
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('nav-list');
+      nav.innerHTML = TABS.map(t => `
+        <button onclick="switchTab('${t.id}')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition text-left ${activeTab === t.id ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-300 hover:bg-slate-800'}">
+          <span>${t.icon}</span><span class="truncate">${t.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function switchTab(id) {
+      activeTab = id;
+      renderNav();
+      renderContent();
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('mobile-backdrop');
+      if (window.innerWidth < 1024 && !sb.classList.contains('hidden')) {
+        sb.classList.add('hidden');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function renderContent() {
+      const el = document.getElementById('content-area');
+      if (activeTab === 'overview') renderOverview(el);
+      else if (activeTab === 'economy') renderEconomy(el);
+      else if (activeTab === 'government') renderGovernment(el);
+      else if (activeTab === 'elections') renderElections(el);
+      else if (activeTab === 'ministries') renderMinistries(el);
+      else if (activeTab === 'defenseIndustry') renderDefenseIndustry(el);
+      else if (activeTab === 'bases') renderBases(el);
+      else if (activeTab === 'scenarios') renderScenarios(el);
+      else if (activeTab === 'land') renderInventory(el, 'land', 'Kara Kuvvetleri Envanteri');
+      else if (activeTab === 'air') renderInventory(el, 'air', 'Hava Kuvvetleri Envanteri');
+      else if (activeTab === 'navy') renderInventory(el, 'navy', 'Deniz Kuvvetleri Envanteri');
+      else if (activeTab === 'market') renderMarket(el);
+      else if (activeTab === 'crises') renderCrises(el);
+      else if (activeTab === 'diplomacy') renderDiplomacy(el);
+      else if (activeTab === 'intelligence') renderIntelligence(el);
+      else if (activeTab === 'news') renderNews(el);
+      else if (activeTab === 'reports') renderReports(el);
+      else if (activeTab === 'saves') renderSaves(el);
+    }
+
+    function renderOverview(el) {
+      const activeProj = state.projects.filter(p => p.status !== 'Tamamlandı / Seri Üretimde').slice(0, 4);
+      el.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+              <div class="text-[11px] text-slate-400">Hazine Rezervi</div>
+              <div class="text-xl font-extrabold text-emerald-400 mt-1">${state.economy.treasury.toFixed(1)} Mr $</div>
+            </div>
+            <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+              <div class="text-[11px] text-slate-400">GSYH / Büyüme</div>
+              <div class="text-xl font-extrabold text-white mt-1">${state.economy.gdp} Mr $ <span class="text-xs text-emerald-400">+%${state.economy.growth}</span></div>
+            </div>
+            <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+              <div class="text-[11px] text-slate-400">Enflasyon / Faiz</div>
+              <div class="text-xl font-extrabold text-amber-400 mt-1">%${state.economy.inflation} <span class="text-xs text-slate-400">/ %${state.economy.interestRate}</span></div>
+            </div>
+            <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+              <div class="text-[11px] text-slate-400">Harbe Hazırlık</div>
+              <div class="text-xl font-extrabold text-sky-400 mt-1">%${state.overview.readiness}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+              <h3 class="text-sm font-bold text-white mb-3">Öncelikli Savunma Projeleri</h3>
+              <div class="space-y-3">
+                ${activeProj.map(p => `
+                  <div>
+                    <div class="flex justify-between text-xs mb-1">
+                      <span class="font-semibold text-slate-200">${p.name}</span>
+                      <span class="text-amber-300">%${p.progress} (${p.remainingMonths} ay)</span>
+                    </div>
+                    <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+                      <div class="h-full bg-amber-500 transition-all" style="width:${p.progress}%"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+              <h3 class="text-sm font-bold text-white mb-3">Son Gündem</h3>
+              <div class="space-y-2">
+                ${state.news.slice(0, 4).map(n => `
+                  <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-2.5 text-xs">
+                    <span class="text-amber-400 font-bold">[${n.cat}]</span> <span class="text-slate-300">${n.text}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEconomy(el) {
+      const baseUpkeep = ensureBasesState().reduce((sum, b) => sum + (b.upkeep || 0), 0);
+      el.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+            <h2 class="text-base font-bold text-white">📊 Ekonomi ve Bütçe Yönetimi</h2>
+            <p class="text-xs text-slate-400 mt-1">Aylık Gelir: <strong class="text-emerald-400">${state.economy.monthlyIncome.toFixed(1)} Mr $</strong> • Aylık Gider: <strong class="text-rose-400">${(state.economy.monthlyExpense + baseUpkeep).toFixed(2)} Mr $</strong> (Üs Bakımı: ${baseUpkeep.toFixed(2)} Mr $) • İşsizlik: %${state.economy.unemployment}</p>
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                <div class="text-xs text-slate-400">Faiz Oranı: <strong class="text-white">%${state.economy.interestRate}</strong></div>
+                <div class="flex gap-2 mt-2">
+                  <button onclick="adjustEconomy('interestRate', -2)" class="flex-1 rounded-lg bg-slate-800 hover:bg-slate-700 py-1.5 text-xs font-bold">-2</button>
+                  <button onclick="adjustEconomy('interestRate', 2)" class="flex-1 rounded-lg bg-slate-800 hover:bg-slate-700 py-1.5 text-xs font-bold">+2</button>
+                </div>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                <div class="text-xs text-slate-400">Vergi Oranı: <strong class="text-white">%${state.economy.taxRate}</strong></div>
+                <div class="flex gap-2 mt-2">
+                  <button onclick="adjustEconomy('taxRate', -1)" class="flex-1 rounded-lg bg-slate-800 hover:bg-slate-700 py-1.5 text-xs font-bold">-1</button>
+                  <button onclick="adjustEconomy('taxRate', 1)" class="flex-1 rounded-lg bg-slate-800 hover:bg-slate-700 py-1.5 text-xs font-bold">+1</button>
+                </div>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                <div class="text-xs text-slate-400">Savunma Bütçesi: <strong class="text-white">${state.economy.defenseBudget} Mr $</strong></div>
+                <div class="flex gap-2 mt-2">
+                  <button onclick="adjustEconomy('defenseBudget', -2)" class="flex-1 rounded-lg bg-slate-800 hover:bg-slate-700 py-1.5 text-xs font-bold">-2</button>
+                  <button onclick="adjustEconomy('defenseBudget', 2)" class="flex-1 rounded-lg bg-slate-800 hover:bg-slate-700 py-1.5 text-xs font-bold">+2</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function adjustEconomy(field, delta) {
+      if (field === 'interestRate') {
+        state.economy.interestRate = Math.max(5, Math.min(60, +(state.economy.interestRate + delta).toFixed(1)));
+        state.economy.inflation = Math.max(2, +(state.economy.inflation - delta * 0.25).toFixed(1));
+      } else if (field === 'taxRate') {
+        state.economy.taxRate = Math.max(10, Math.min(40, +(state.economy.taxRate + delta).toFixed(1)));
+        state.economy.monthlyIncome = Math.max(5, +(state.economy.monthlyIncome + delta * 0.6).toFixed(1));
+        state.overview.approval = Math.max(10, Math.min(99, state.overview.approval - delta));
+      } else if (field === 'defenseBudget') {
+        state.economy.defenseBudget = Math.max(10, +(state.economy.defenseBudget + delta).toFixed(1));
+        state.economy.monthlyExpense = Math.max(10, +(state.economy.monthlyExpense + delta * 0.15).toFixed(1));
+      }
+      updateTopBar();
+      renderContent();
+      autoSave();
+    }
+
+    function renderGovernment(el) {
+      el.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+            <h2 class="text-base font-bold text-white mb-3">⚖️ Bakanlar Kurulu</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${state.government.ministers.map((m, i) => `
+                <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 flex flex-col gap-2">
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <div class="text-xs font-bold text-amber-300">${m.role}</div>
+                      <div class="text-sm font-bold text-white">${m.name}</div>
+                    </div>
+                    <button onclick="replaceMinister(${i})" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-2.5 py-1 text-[11px] font-semibold">Değiştir</button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1 text-[11px] text-slate-300">
+                    <span>Performans: %${m.performance}</span>
+                    <span>Sadakat: %${m.loyalty}</span>
+                    <span>Uzmanlık: %${m.expertise}</span>
+                    <span>İtibar: %${m.reputation}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function replaceMinister(idx) {
+      const names = ['O. Arslan', 'C. Yıldız', 'D. Özkan', 'T. Aksoy', 'B. Koç', 'N. Şen'];
+      const m = state.government.ministers[idx];
+      m.name = names[Math.floor(Math.random() * names.length)];
+      m.performance = 70 + Math.floor(Math.random() * 25);
+      m.loyalty = 75 + Math.floor(Math.random() * 20);
+      m.expertise = 72 + Math.floor(Math.random() * 23);
+      m.reputation = 68 + Math.floor(Math.random() * 25);
+      state.overview.stability = Math.max(20, Math.min(99, state.overview.stability + (m.performance > 80 ? 1 : -1)));
+      showToast(`${m.role} görevine ${m.name} atandı.`, 'info');
+      updateTopBar();
+      renderContent();
+      autoSave();
+    }
+
+    function completeProject(p) {
+      if (p.status === 'Tamamlandı / Seri Üretimde') return;
+      p.progress = 100;
+      p.remainingMonths = 0;
+      p.status = 'Tamamlandı / Seri Üretimde';
+      const invList = state.inventory[p.branch];
+      if (invList) {
+        const existing = invList.find(item => item.name === p.invName);
+        if (existing) existing.count += 1;
+        else invList.push({ name: p.invName, count: 1, readiness: 95, unitCost: p.costPerStep * 0.25, seller: 'Türkiye' });
+      }
+      state.news.unshift({ date: fmtDate(), cat: 'Savunma Sanayisi', text: `${p.name} projesi tamamlanarak seri üretime ve envantere alındı!` });
+      showToast(`Tebrikler! ${p.name} tamamlandı ve envantere eklendi!`, 'success');
+    }
+
+    function fundProject(id) {
+      const p = state.projects.find(x => x.id === id);
+      if (!p || p.status === 'Tamamlandı / Seri Üretimde') return;
+      if (state.economy.treasury < p.costPerStep) {
+        showToast(`Yetersiz bütçe! ${p.costPerStep} Mr $ gerekiyor.`, 'error');
+        return;
+      }
+      state.economy.treasury = Math.max(0, +(state.economy.treasury - p.costPerStep).toFixed(2));
+      p.progress = Math.min(100, p.progress + 18);
+      p.remainingMonths = Math.max(0, p.remainingMonths - 3);
+      if (p.progress >= 100 || p.remainingMonths <= 0) {
+        completeProject(p);
+      } else {
+        showToast(`${p.name} projesi hızlandırıldı (%${p.progress}).`, 'success');
+      }
+      updateTopBar();
+      renderContent();
+      autoSave();
+    }
+
+    function renderDefenseIndustry(el) {
+      el.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+            <h2 class="text-base font-bold text-white mb-1">🏭 Türk Savunma Sanayisi Projeleri</h2>
+            <p class="text-xs text-slate-400 mb-4">Projeleri hızlandırarak Ar-Ge sürecini kısaltın. Tamamlanan projeler otomatik envantere eklenir.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${state.projects.map(p => {
+                const done = p.status === 'Tamamlandı / Seri Üretimde';
+                return `
+                  <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 flex flex-col gap-2">
+                    <div class="flex justify-between items-start gap-2">
+                      <div>
+                        <div class="text-sm font-bold text-white">${p.name}</div>
+                        <div class="text-[11px] text-slate-400">${p.status} • Teknoloji: Sv.${p.techLevel}</div>
+                      </div>
+                      <span class="text-xs font-bold ${done ? 'text-emerald-400' : 'text-amber-300'}">%${p.progress}</span>
+                    </div>
+                    <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+                      <div class="h-full ${done ? 'bg-emerald-500' : 'bg-amber-500'} transition-all" style="width:${p.progress}%"></div>
+                    </div>
+                    <div class="flex justify-between items-center text-[11px] text-slate-400">
+                      <span>Kalan: ${p.remainingMonths} ay</span>
+                      <button onclick="fundProject('${p.id}')" class="rounded-lg px-3 py-1.5 font-bold ${done ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}" ${done ? 'disabled' : ''}>
+                        ${done ? 'Tamamlandı' : `Hızlandır (${p.costPerStep} Mr $)`}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInventory(el, branch, title) {
+      const list = state.inventory[branch];
+      el.innerHTML = `
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 fade-in">
+          <h2 class="text-base font-bold text-white mb-3">${title}</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-2 pr-3">Platform</th>
+                  <th class="py-2 pr-3">Adet</th>
+                  <th class="py-2 pr-3">Hazırlık</th>
+                  <th class="py-2 pr-3">Menşei</th>
+                  <th class="py-2">İşlem</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800">
+                ${list.map((item, idx) => `
+                  <tr>
+                    <td class="py-2.5 pr-3 font-semibold text-white">${item.name}</td>
+                    <td class="py-2.5 pr-3">${item.count}</td>
+                    <td class="py-2.5 pr-3">%${item.readiness}</td>
+                    <td class="py-2.5 pr-3 text-slate-400">${item.seller}</td>
+                    <td class="py-2.5">
+                      <button onclick="purchaseEquipment('${branch}', ${idx})" class="rounded-lg bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1 text-[11px] font-bold">
+                        +1 Al (${item.unitCost.toFixed(2)} Mr $)
+                      </button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function purchaseEquipment(branch, idx) {
+      const item = state.inventory[branch][idx];
+      if (!item) return;
+      if (state.economy.treasury < item.unitCost) {
+        showToast('Yetersiz bütçe!', 'error');
+        return;
+      }
+      state.economy.treasury = Math.max(0, +(state.economy.treasury - item.unitCost).toFixed(2));
+      item.count += 1;
+      if (item.readiness === 0) item.readiness = 90;
+      const dip = state.diplomacy.find(d => d.country === item.seller);
+      if (dip) dip.relation = Math.min(100, dip.relation + 1);
+      showToast(`1 adet ${item.name} envantere eklendi.`, 'success');
+      updateTopBar();
+      renderContent();
+      autoSave();
+    }
+
+    function renderMarket(el) {
+      const offers = [
+        { name: 'F-35A Lightning II (Filo)', branch: 'air', invName: 'F-35A', count: 6, cost: 1.8, seller: 'ABD', minRel: 75 },
+        { name: 'Eurofighter Typhoon Paketi', branch: 'air', invName: 'Eurofighter Typhoon', count: 8, cost: 1.6, seller: 'İngiltere', minRel: 60 },
+        { name: 'Rafale Savaş Uçağı', branch: 'air', invName: 'Rafale', count: 6, cost: 1.5, seller: 'Fransa', minRel: 65 },
+        { name: 'Patriot Hava Savunma Bataryası', branch: 'air', invName: 'Patriot Batarya', count: 1, cost: 1.2, seller: 'ABD', minRel: 65 },
+        { name: 'S-400 Ek Batarya', branch: 'air', invName: 'S-400 / Hava Savunma', count: 1, cost: 1.1, seller: 'Rusya', minRel: 50 },
+        { name: 'Leopard 2A8 Tank Paketi', branch: 'land', invName: 'Leopard 2A4 / NG', count: 20, cost: 0.9, seller: 'Almanya', minRel: 55 },
+        { name: 'M1A2 Abrams Tank Paketi', branch: 'land', invName: 'M1 Abrams', count: 15, cost: 0.95, seller: 'ABD', minRel: 65 },
+        { name: 'HIMARS Çok Namlulu Roket', branch: 'land', invName: 'HIMARS', count: 6, cost: 0.55, seller: 'ABD', minRel: 60 }
+      ];
+      el.innerHTML = `
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 fade-in">
+          <h2 class="text-base font-bold text-white mb-1">🛒 Yabancı Silah Pazarı</h2>
+          <p class="text-xs text-slate-400 mb-4">Alımlar satıcı ülke ile diplomatik ilişki şartına ve bütçeye bağlıdır.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${offers.map(o => `
+              <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 flex flex-col justify-between gap-2">
+                <div>
+                  <div class="text-sm font-bold text-white">${o.name}</div>
+                  <div class="text-[11px] text-slate-400">Satıcı: ${o.seller} (Min. İlişki: ${o.minRel}) • Miktar: +${o.count}</div>
+                </div>
+                <button onclick='buyMarketOffer(${JSON.stringify(o)})' class="w-full rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold py-2">
+                  Satın Al (${o.cost} Mr $)
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function buyMarketOffer(o) {
+      const dip = state.diplomacy.find(d => d.country === o.seller);
+      if (dip && dip.relation < o.minRel) {
+        showToast(`${o.seller} bu satışı onaylamadı! (İlişki: ${dip.relation}, Gereken: ${o.minRel})`, 'error');
+        return;
+      }
+      if (state.economy.treasury < o.cost) {
+        showToast('Yetersiz bütçe!', 'error');
+        return;
+      }
+      state.economy.treasury = Math.max(0, +(state.economy.treasury - o.cost).toFixed(2));
+      const list = state.inventory[o.branch];
+      const existing = list.find(x => x.name === o.invName);
+      if (existing) existing.count += o.count;
+      else list.push({ name: o.invName, count: o.count, readiness: 92, unitCost: +(o.cost / o.count).toFixed(2), seller: o.seller });
+      if (o.seller === 'Rusya') {
+        const usa = state.diplomacy.find(d => d.country === 'ABD');
+        if (usa) usa.relation = Math.max(0, usa.relation - 10);
+      }
+      showToast(`${o.name} satın alındı ve envantere eklendi!`, 'success');
+      updateTopBar();
+      renderContent();
+      autoSave();
+    }
+
+    function renderCrises(el) {
+      el.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+            <h2 class="text-base font-bold text-white mb-3">🚨 Aktif Krizler ve Tatbikat Merkezi</h2>
+            <div class="flex flex-wrap gap-2 mb-4">
+              <button onclick="runExercise('Mavi Vatan Deniz Tatbikatı', 1.2)" class="rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3.5 py-2">Mavi Vatan Tatbikatı (1.2 Mr $)</button>
+              <button onclick="runExercise('Anadolu Kartalı Hava Tatbikatı', 1.0)" class="rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3.5 py-2">Anadolu Kartalı (1.0 Mr $)</button>
+            </div>
+            <div class="space-y-2.5">
+              ${state.overview.activeCrises.map((c, idx) => {
+                const calmed = c.status === 'Yatıştırıldı';
+                return `
+                  <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <div class="text-sm font-bold text-white">${c.title}</div>
+                      <div class="text-[11px] text-slate-400">Seviye: ${c.level} • Durum: ${c.status}</div>
+                    </div>
+                    <button onclick="resolveCrisis(${idx})" class="rounded-lg px-3 py-1.5 text-xs font-bold ${calmed ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-500 text-white'}" ${calmed ? 'disabled' : ''}>
+                      ${calmed ? 'Yatıştırıldı' : 'Müzakere Et'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function runExercise(name, cost) {
+      if (state.economy.treasury < cost) { showToast('Yetersiz bütçe!', 'error'); return; }
+      state.economy.treasury = Math.max(0, +(state.economy.treasury - cost).toFixed(2));
+      state.overview.readiness = Math.min(99, state.overview.readiness + 4);
+      state.news.unshift({ date: fmtDate(), cat: 'Askerî', text: `${name} başarıyla icra edildi.` });
+      showToast(`${name} tamamlandı (+4 Harbe Hazırlık).`, 'success');
+      updateTopBar();
+      renderContent();
+      autoSave();
+    }
+
+    function resolveCrisis(idx) {
+      const c = state.overview.activeCrises[idx];
+      if (!c || c.status === 'Yatıştırıldı') return;
+      c.status = 'Yatıştırıldı';
+      c.level = 'Düşük';
+      state.overview.stability = Math.min(99, state.overview.stability + 3);
+      state.news.unshift({ date: fmtDate(), cat: 'Diplomasi', text: `${c.title} konusunda diplomatik müzakerelerle gerilim düşürüldü.` });
+      showToast(`"${c.title}" diplomatik girişimle yatıştırıldı (+3 İstikrar).`, 'success');
+      updateTopBar();
+      renderContent();
+      autoSave();
+    }
+
+    function ensureParliamentState() {
+      if (!state.parliament) {
+        state.parliament = { totalSeats: 600, governmentSeats: 318, oppositionSeats: 282, lastElectionYear: state.meta ? state.meta.year : 2026, passedBills: 0 };
+      }
+      return state.parliament;
+    }
+
+    function renderElections(el) {
+      const p = ensureParliamentState();
+      const govPct = Math.round((p.governmentSeats / p.totalSeats) * 100);
+      const oppPct = 100 - govPct;
+      el.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+            <h2 class="text-base font-bold text-white mb-1">🗳️ TBMM & Seçim Simülasyonu</h2>
+            <p class="text-xs text-slate-400">Son Seçim: ${p.lastElectionYear} • Kabul Edilen Yasa: ${p.passedBills}</p>
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3">
+                <div class="text-xs text-emerald-300">İktidar Bloğu</div>
+                <div class="text-2xl font-extrabold text-white">${p.governmentSeats} <span class="text-xs font-normal text-slate-300">/ ${p.totalSeats} (${govPct}%)</span></div>
+              </div>
+              <div class="rounded-xl border border-sky-500/30 bg-sky-500/10 p-3">
+                <div class="text-xs text-sky-300">Muhalefet Bloğu</div>
+                <div class="text-2xl font-extrabold text-white">${p.oppositionSeats} <span class="text-xs font-normal text-slate-300">/ ${p.totalSeats} (${oppPct}%)</span></div>
+              </div>
+            </div>
+            <div class="mt-3 h-3 w-full rounded-full bg-slate-800 overflow-hidden flex">
+              <div class="bg-emerald-500 h-full transition-all" style="width:${govPct}%"></div>
+              <div class="bg-sky-500 h-full transition-all" style="width:${oppPct}%"></div>
+            </div>
+          </div>
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+            <h3 class="text-sm font-bold text-white mb-3">Yasa Tasarısı Oylamaları</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button onclick="voteBill('Savunma Sanayisi Destek Paketi', 5, 2, 0)" class="rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 p-3 text-left transition">
+                <div class="text-xs font-bold text-amber-200">Savunma Paketi</div>
+                <div class="text-[11px] text-slate-300 mt-1">5 Mr $ • +2 İstikrar</div>
+              </button>
+              <button onclick="voteBill('Sosyal Destek ve Refah Yasası', 4, 1, 4)" class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 p-3 text-left transition">
+                <div class="text-xs font-bold text-emerald-200">Sosyal Destek Yasası</div>
+                <div class="text-[11px] text-slate-300 mt-1">4 Mr $ • +4 Memnuniyet</div>
+              </button>
+              <button onclick="voteBill('Vergi ve Büyüme Reformu', 0, 3, -2)" class="rounded-xl border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 p-3 text-left transition">
+                <div class="text-xs font-bold text-sky-200">Vergi Reformu</div>
+                <div class="text-[11px] text-slate-300 mt-1">0 Mr $ • +3 İstikrar</div>
+              </button>
+            </div>
+          </div>
+          <div class="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold text-rose-200">Erken Seçim Kararı</div>
+              <div class="text-xs text-rose-300/80">Mevcut halk memnuniyeti ve istikrara göre yeni meclis dağılımı belirlenir.</div>
+            </div>
+            <button onclick="holdElection()" class="rounded-xl bg-rose-600 hover:bg-rose-500 text-white px-4 py-2 text-xs font-bold whitespace-nowrap">Erken Seçime Git</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function voteBill(title, cost, stabGain, approvalGain) {
+      const p = ensureParliamentState();
+      if (cost > 0 && state.economy.treasury < cost) { showToast(`Yetersiz bütçe! ${title} için ${cost} Mr $ gerekiyor.`, 'error'); return; }
+      if (p.governmentSeats < 301 && Math.random() < 0.45) { showToast(`${title} mecliste yeterli çoğunluğa ulaşamadı ve reddedildi.`, 'error'); return; }
+      state.economy.treasury = Math.max(0, +(state.economy.treasury - cost).toFixed(2));
+      state.overview.stability = Math.max(10, Math.min(99, state.overview.stability + stabGain));
+      state.overview.approval = Math.max(10, Math.min(99, state.overview.approval + approvalGain));
+      p.passedBills += 1;
+      state.news.unshift({ date: fmtDate(), cat: 'Siyaset', text: `${title} TBMM'de kabul edilerek yürürlüğe girdi.` });
+      showToast(`"${title}" kabul edildi!`, 'success');
+      updateTopBar(); renderContent(); autoSave();
+    }
+
+    function holdElection() {
+      const p = ensureParliamentState();
+      const score = (state.overview.approval * 0.65) + (state.overview.stability * 0.35);
+      const govSeats = Math.max(180, Math.min(420, Math.round((score / 100) * p.totalSeats)));
+      p.governmentSeats = govSeats;
+      p.oppositionSeats = p.totalSeats - govSeats;
+      p.lastElectionYear = state.meta ? state.meta.year : 2026;
+      const resultText = govSeats >= 301 ? 'İktidar bloğu çoğunluğu korudu' : 'Yeni koalisyon dönemi başladı';
+      state.news.unshift({ date: fmtDate(), cat: 'Seçim', text: `Erken seçim sonuçlandı: ${resultText} (${govSeats} / ${p.totalSeats}).` });
+      showToast(`Seçim tamamlandı! İktidar: ${govSeats} - Muhalefet: ${p.oppositionSeats}`, govSeats >= 301 ? 'success' : 'error');
+      updateTopBar(); renderContent(); autoSave();
+    }
+
+    function ensureBasesState() {
+      if (!state.bases) state.bases = [];
+      return state.bases;
+    }
+
+    function renderBases(el) {
+      const bases = ensureBasesState();
+      el.innerHTML = `
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 fade-in">
+          <h2 class="text-base font-bold text-white">🏗️ Askerî Üsler & Stratejik Tesisler</h2>
+          <p class="text-xs text-slate-400 mt-1">Tesisleri geliştirerek harbe hazırlığı ve caydırıcılığı artırın.</p>
+          <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${bases.map((b, idx) => `
+              <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-sm font-bold text-white">${b.name}</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">Seviye ${b.level}</span>
+                  </div>
+                  <div class="text-xs text-slate-400 mt-1">${b.type} • Aylık Bakım: ${b.upkeep.toFixed(2)} Mr $</div>
+                </div>
+                <button onclick="upgradeBase(${idx})" class="w-full rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold py-2 transition">Geliştir (${b.cost} Mr $)</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function upgradeBase(idx) {
+      const b = ensureBasesState()[idx];
+      if (!b) return;
+      if (state.economy.treasury < b.cost) { showToast(`Yetersiz bütçe! ${b.cost} Mr $ gerekiyor.`, 'error'); return; }
+      state.economy.treasury = Math.max(0, +(state.economy.treasury - b.cost).toFixed(2));
+      b.level += 1; b.upkeep = +(b.upkeep + 0.15).toFixed(2); b.cost = Math.round(b.cost * 1.35);
+      state.overview.stability = Math.min(99, state.overview.stability + 1);
+      state.news.unshift({ date: fmtDate(), cat: 'Savunma', text: `${b.name} Seviye ${b.level} kapasitesine yükseltildi.` });
+      showToast(`${b.name} geliştirildi! (Seviye ${b.level})`, 'success');
+      updateTopBar(); renderContent(); autoSave();
+    }
+
+    function ensureMinistriesState() {
+      if (!state.ministriesInvest) state.ministriesInvest = { education: 1, health: 1, energy: 1 };
+      return state.ministriesInvest;
+    }
+
+    function renderMinistries(el) {
+      const m = ensureMinistriesState();
+      el.innerHTML = `
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 fade-in">
+          <h2 class="text-base font-bold text-white">⚡ Eğitim, Sağlık ve Enerji Yatırımları</h2>
+          <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="rounded-xl border border-sky-500/30 bg-sky-500/10 p-4 flex flex-col justify-between gap-3">
+              <div><div class="text-sm font-bold text-sky-200">🎓 Eğitim Reformu</div><div class="text-xs text-slate-300 mt-1">Seviye: ${m.education}</div></div>
+              <button onclick="investMinistry('education', 4, 'Eğitim Reformu')" class="rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold py-2">Yatırım Yap (4 Mr $)</button>
+            </div>
+            <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 flex flex-col justify-between gap-3">
+              <div><div class="text-sm font-bold text-emerald-200">🏥 Sağlık Altyapısı</div><div class="text-xs text-slate-300 mt-1">Seviye: ${m.health}</div></div>
+              <button onclick="investMinistry('health', 4, 'Sağlık Altyapısı')" class="rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2">Yatırım Yap (4 Mr $)</button>
+            </div>
+            <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 flex flex-col justify-between gap-3">
+              <div><div class="text-sm font-bold text-amber-200">⚡ Enerji Bağımsızlığı</div><div class="text-xs text-slate-300 mt-1">Seviye: ${m.energy}</div></div>
+              <button onclick="investMinistry('energy', 5, 'Enerji Bağımsızlığı')" class="rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold py-2">Yatırım Yap (5 Mr $)</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function investMinistry(key, cost, label) {
+      const m = ensureMinistriesState();
+      if (state.economy.treasury < cost) { showToast(`Yetersiz bütçe! ${cost} Mr $ gerekiyor.`, 'error'); return; }
+      state.economy.treasury = Math.max(0, +(state.economy.treasury - cost).toFixed(2));
+      m[key] += 1;
+      if (key === 'education') state.overview.stability = Math.min(99, state.overview.stability + 2);
+      else if (key === 'health') state.overview.approval = Math.min(99, state.overview.approval + 3);
+      else if (key === 'energy') { state.economy.inflation = Math.max(2, +(state.economy.inflation - 1.2).toFixed(1)); state.economy.growth = +(state.economy.growth + 0.4).toFixed(1); }
+      state.news.unshift({ date: fmtDate(), cat: 'Kalkınma', text: `${label} kapsamında yeni yatırım paketi (Seviye ${m[key]}) hayata geçirildi.` });
+      showToast(`${label} yatırımı tamamlandı! (Seviye ${m[key]})`, 'success');
+      updateTopBar(); renderContent(); autoSave();
+    }
+
+    function renderScenarios(el) {
+      const current = state.meta.country;
+      const scenarios = [
+        { name: 'Türkiye', treasury: 95, gdp: 1350, inflation: 28, growth: 3.6, approval: 54, stability: 72, desc: 'Dengeli jeopolitik konum, yükselen yerli savunma sanayisi.' },
+        { name: 'Azerbaycan', treasury: 62, gdp: 82, inflation: 5.2, growth: 4.1, approval: 68, stability: 84, desc: 'Güçlü enerji rezervleri ve stratejik bölgesel ortaklıklar.' },
+        { name: 'Almanya', treasury: 240, gdp: 4550, inflation: 2.4, growth: 1.5, approval: 51, stability: 81, desc: 'Yüksek sanayi ve ihracat kapasitesi, Avrupa liderliği.' },
+        { name: 'ABD', treasury: 680, gdp: 28500, inflation: 2.8, growth: 2.6, approval: 49, stability: 76, desc: 'Küresel askerî ve teknolojik süper güç.' }
+      ];
+      el.innerHTML = `
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 fade-in">
+          <h2 class="text-base font-bold text-white">🌍 Ülke Senaryoları</h2>
+          <p class="text-xs text-slate-400 mt-1">Aktif Ülke: <strong class="text-amber-300">${current}</strong></p>
+          <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${scenarios.map(s => `
+              <div class="rounded-xl border ${current === s.name ? 'border-amber-500/60 bg-amber-500/10' : 'border-slate-800 bg-slate-950/60'} p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex items-center justify-between"><span class="text-sm font-bold text-white">${s.name}</span>${current === s.name ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">Aktif</span>' : ''}</div>
+                  <p class="text-xs text-slate-400 mt-1">${s.desc}</p>
+                </div>
+                <button onclick='switchScenario(${JSON.stringify(s)})' class="w-full rounded-lg ${current === s.name ? 'bg-slate-700 text-slate-300 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-500 text-white'} text-xs font-bold py-2" ${current === s.name ? 'disabled' : ''}>${current === s.name ? 'Seçili Ülke' : 'Bu Ülke ile Başla'}</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function switchScenario(s) {
+      state.meta.country = s.name;
+      state.economy.treasury = s.treasury;
+      state.economy.gdp = s.gdp;
+      state.economy.inflation = s.inflation;
+      state.economy.growth = s.growth;
+      state.overview.approval = s.approval;
+      state.overview.stability = s.stability;
+      state.news.unshift({ date: fmtDate(), cat: 'Senaryo', text: `${s.name} liderliğiyle yeni dönem başladı.` });
+      showToast(`${s.name} senaryosuna geçildi!`, 'success');
+      activeTab = 'overview';
+      updateTopBar(); renderNav(); renderContent(); autoSave();
+    }
+
+    function renderDiplomacy(el) {
+      el.innerHTML = `
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 fade-in">
+          <h2 class="text-base font-bold text-white mb-3">🤝 Diplomasi ve Uluslararası İlişkiler</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${state.diplomacy.map((d, i) => `
+              <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 flex flex-col gap-2">
+                <div class="flex justify-between items-center">
+                  <span class="text-sm font-bold text-white">${d.country}</span>
+                  <span class="text-xs font-bold ${d.relation >= 65 ? 'text-emerald-400' : d.relation >= 45 ? 'text-amber-300' : 'text-rose-400'}">${d.relation}/100</span>
+                </div>
+                <div class="text-[11px] text-slate-400">${d.trade}</div>
+                <button onclick="improveRelation(${i})" class="rounded-lg bg-slate-800 hover:bg-slate-700 py-1.5 text-[11px] font-semibold">Görüşme Yap (+5 İlişki, 0.5 Mr $)</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function improveRelation(idx) {
+      if (state.economy.treasury < 0.5) { showToast('Yetersiz bütçe!', 'error'); return; }
+      state.economy.treasury = Math.max(0, +(state.economy.treasury - 0.5).toFixed(2));
+      const d = state.diplomacy[idx];
+      d.relation = Math.min(100, d.relation + 5);
+      showToast(`${d.country} ile üst düzey görüşme yapıldı (+5 İlişki).`, 'success');
+      updateTopBar(); renderContent(); autoSave();
+    }
+
+    function renderIntelligence(el) {
+      el.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+            <h2 class="text-base font-bold text-white mb-2">🕵️ İstihbarat ve Siber Güvenlik</h2>
+            <p class="text-xs text-slate-400 mb-3">Siber Kapasite: %${state.intelligence.cyberLevel} • Karşı İstihbarat: %${state.intelligence.counterIntel}</p>
+            <button onclick="investCyber()" class="rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2 mb-4">Siber Güvenlik Yatırımı (2 Mr $)</button>
+            <div class="space-y-2">
+              ${state.intelligence.reports.map(r => `
+                <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs">
+                  <span class="font-bold ${r.accuracy === 'Kesin' ? 'text-emerald-400' : 'text-amber-300'}">[${r.accuracy}]</span> <span class="text-slate-300">${r.text}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function investCyber() {
+      if (state.economy.treasury < 2) { showToast('Yetersiz bütçe!', 'error'); return; }
+      state.economy.treasury = Math.max(0, +(state.economy.treasury - 2).toFixed(2));
+      state.intelligence.cyberLevel = Math.min(99, state.intelligence.cyberLevel + 4);
+      state.intelligence.counterIntel = Math.min(99, state.intelligence.counterIntel + 3);
+      showToast('Siber güvenlik altyapısı güçlendirildi.', 'success');
+      updateTopBar(); renderContent(); autoSave();
+    }
+
+    function renderNews(el) {
+      el.innerHTML = `
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 fade-in">
+          <h2 class="text-base font-bold text-white mb-3">📰 Dünya ve Ülke Gündemi</h2>
+          <div class="space-y-2">
+            ${state.news.map(n => `
+              <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs">
+                <div class="text-[11px] text-amber-400 font-bold mb-0.5">${n.date} • ${n.cat}</div>
+                <div class="text-slate-200">${n.text}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReports(el) {
+      el.innerHTML = `
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 fade-in">
+          <h2 class="text-base font-bold text-white mb-3">📑 Aylık Raporlar</h2>
+          ${state.reports.length === 0 ? '<p class="text-xs text-slate-400">Henüz aylık rapor oluşmadı. "+1 Ay İlerle" butonuna basarak ilk raporu oluşturun.</p>' : `
+            <div class="space-y-2">
+              ${state.reports.map(r => `
+                <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs">
+                  <div class="font-bold text-amber-300">${r.date}</div>
+                  <div class="text-slate-300 mt-1">Hazine: ${r.treasury} Mr $ • Net Bütçe: ${r.net} Mr $ • Enflasyon: %${r.inflation} • İstikrar: %${r.stability}</div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderSaves(el) {
+      const slots = [1, 2, 3].map(i => {
+        let info = 'Boş Yuva';
+        let detail = '';
+        let hasData = false;
+        try {
+          const raw = localStorage.getItem(SLOT_PREFIX + i);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (isValidState(p)) {
+              info = `${p.meta.country} • ${p.meta.day}.${p.meta.month}.${p.meta.year}`;
+              detail = `Hazine: ${p.economy.treasury.toFixed(1)} Mr $ • İstikrar: %${p.overview.stability}`;
+              hasData = true;
+            }
+          }
+        } catch (e) { info = 'Bozuk Veri'; }
+        return { i, info, detail, hasData };
+      });
+      el.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+            <h2 class="text-base font-bold text-white mb-1">💾 Kayıt Sistemi</h2>
+            <p class="text-xs text-slate-400 mb-3">Otomatik kayıt her hamlede çalışır. İstediğiniz yuvaya manuel kayıt alabilir, silebilir veya JSON yedekleyebilirsiniz.</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              ${slots.map(s => `
+                <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-amber-300">Kayıt Yuvası ${s.i}</span>
+                    ${s.hasData ? `<button onclick="deleteSlot(${s.i})" class="text-[11px] text-rose-400 hover:text-rose-300 font-semibold">Sil</button>` : ''}
+                  </div>
+                  <div class="text-[11px] text-slate-200 font-semibold">${s.info}</div>
+                  ${s.detail ? `<div class="text-[10px] text-slate-400">${s.detail}</div>` : ''}
+                  <div class="flex gap-2">
+                    <button onclick="saveToSlot(${s.i})" class="flex-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold py-1.5">Kaydet</button>
+                    <button onclick="loadFromSlot(${s.i})" class="flex-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold py-1.5">Yükle</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button onclick="quickSave()" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2">Hızlı Otomatik Kayıt Al</button>
+              <button onclick="exportSaveJSON()" class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold px-4 py-2">JSON Dışa Aktar</button>
+              <label class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold px-4 py-2 cursor-pointer">
+                JSON İçe Aktar
+                <input type="file" accept=".json" onchange="importSaveJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function quickSave() {
+      autoSave();
+      showToast('Oyun anlık olarak kaydedildi!', 'success');
+    }
+
+    function deleteSlot(i) {
+      try {
+        localStorage.removeItem(SLOT_PREFIX + i);
+        showToast(`Kayıt Yuvası ${i} silindi.`, 'info');
+        renderContent();
+      } catch (e) { showToast('Yuva silinemedi.', 'error'); }
+    }
+
+    function saveToSlot(i) {
+      try {
+        localStorage.setItem(SLOT_PREFIX + i, JSON.stringify(state));
+        showToast(`Yuva ${i} üzerine kaydedildi.`, 'success');
+        renderContent();
+      } catch (e) { showToast('Kayıt başarısız.', 'error'); }
+    }
+
+    function loadFromSlot(i) {
+      try {
+        const raw = localStorage.getItem(SLOT_PREFIX + i);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (!isValidState(parsed)) { showToast(`Yuva ${i} boş veya geçersiz.`, 'error'); return; }
+        state = parsed;
+        updateTopBar(); renderNav(); renderContent(); autoSave();
+        showToast(`Yuva ${i} yüklendi.`, 'success');
+      } catch (e) { showToast('Kayıt okunamadı.', 'error'); }
+    }
+
+    function exportSaveJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `son_karar_${state.meta.country}_${state.meta.year}.json`;
+      a.click();
+    }
+
+    function importSaveJSON(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!isValidState(parsed)) { showToast('Geçersiz kayıt dosyası.', 'error'); return; }
+          state = parsed;
+          updateTopBar(); renderNav(); renderContent(); autoSave();
+          showToast('JSON kaydı başarıyla yüklendi.', 'success');
+        } catch (e) {
+          showToast('JSON dosyası okunamadı.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function advanceDays(days) {
+      state.meta.day += days;
+      if (state.meta.day > 30) {
+        state.meta.day -= 30;
+        processMonthlyTick();
+      }
+      updateTopBar(); renderContent(); autoSave();
+    }
+
+    function advanceMonth() {
+      state.meta.day = 1;
+      processMonthlyTick();
+      updateTopBar(); renderContent(); autoSave();
+    }
+
+    function processMonthlyTick() {
+      state.meta.month += 1;
+      if (state.meta.month > 12) { state.meta.month = 1; state.meta.year += 1; }
+      const baseUpkeep = ensureBasesState().reduce((sum, b) => sum + (b.upkeep || 0), 0);
+      const net = +(state.economy.monthlyIncome - state.economy.monthlyExpense - baseUpkeep).toFixed(2);
+      state.economy.treasury = Math.max(0, +(state.economy.treasury + net).toFixed(2));
+      state.projects.forEach(p => {
+        if (p.status !== 'Tamamlandı / Seri Üretimde') {
+          p.remainingMonths = Math.max(0, p.remainingMonths - 1);
+          p.progress = Math.min(100, p.progress + 3);
+          if (p.progress >= 100 || p.remainingMonths <= 0) completeProject(p);
+        }
+      });
+      state.reports.unshift({
+        date: fmtDate(),
+        treasury: state.economy.treasury.toFixed(1),
+        net: net.toFixed(2),
+        inflation: state.economy.inflation,
+        stability: state.overview.stability
+      });
+      showToast(`${fmtDate()} - Aylık rapor hazırlandı (Net: ${net >= 0 ? '+' : ''}${net} Mr $).`, 'info');
+    }
+
+    function executeCommand() {
+      const inp = document.getElementById('command-input');
+      const text = inp.value.trim().toLowerCase();
+      if (!text) return;
+      const numMatch = text.match(/-?\d+/);
+      const rawVal = numMatch ? parseInt(numMatch[0], 10) : 5;
+      const amount = Math.max(1, Math.min(30, Math.abs(rawVal)));
+      if (text.includes('kaan')) {
+        fundProject('kaan');
+      } else if (text.includes('savunma')) {
+        if (state.economy.treasury < amount) { showToast('Yetersiz bütçe!', 'error'); return; }
+        state.economy.treasury = +(state.economy.treasury - amount).toFixed(2);
+        state.overview.readiness = Math.min(99, state.overview.readiness + 3);
+        showToast(`Savunma sanayisine ${amount} Mr $ yatırım yapıldı (+3 Hazırlık).`, 'success');
+        updateTopBar(); renderContent(); autoSave();
+      } else if (text.includes('enerji')) {
+        investMinistry('energy', 5, 'Enerji Bağımsızlığı');
+      } else {
+        showToast(`Emir değerlendirildi: "${inp.value}"`, 'info');
+      }
+      inp.value = '';
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
+```
