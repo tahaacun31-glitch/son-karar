@@ -1,43 +1,52 @@
 name: Android APK Build
-​on:
-push:
-branches: [ "main" ]
-workflow_dispatch:
-​jobs:
-build:
-runs-on: ubuntu-latest
-​steps:
-- name: Depoyu al
-uses: actions/checkout@v4
-​- name: Node.js kur
-uses: actions/setup-node@v4
-with:
-node-version: 20
-​- name: Java 21 kur
-uses: actions/setup-java@v4
-with:
-distribution: temurin
-java-version: 21
-​- name: Web dosyalarını hazırla
-run: |
-mkdir -p www
-cp index.html www/
-if [ -f manifest.json ]; then cp manifest.json www/; fi
-if [ -f sw.js ]; then cp sw.js www/; fi
-​- name: Capacitor projesini oluştur
-run: |
-npm init -y
-npm install @capacitor/core @capacitor/cli @capacitor/android
-npx cap init "Son Karar" "com.acunyapim.sonkarar" --web-dir=www
-npx cap add android
-npx cap sync android
-​- name: Debug APK derle
-run: |
-cd android
-chmod +x gradlew
-./gradlew assembleDebug
-​- name: APK dosyasını yükle
-uses: actions/upload-artifact@v4
-with:
-name: son-karar-apk
-path: android/app/build/outputs/apk/debug/app-debug.apk
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Java 21 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Web dosyalarini hazirla
+        run: |
+          mkdir -p www
+          cp index.html www/
+          if [ -f manifest.json ]; then cp manifest.json www/; fi
+          if [ -f sw.js ]; then cp sw.js www/; fi
+
+      - name: Capacitor projesini olustur
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Son Karar" "com.acunyapim.sonkarar" --web-dir=www
+          npx cap add android
+          npx cap sync android
+
+      - name: Debug APK derle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: APK dosyasini yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: son-karar-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
